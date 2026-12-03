@@ -68,8 +68,7 @@ describe('PersonaService', () => {
     // ASSERT
     expect(repo.create).toHaveBeenCalledWith(dto);
     expect(repo.save).toHaveBeenCalledWith(persona);
-    // Defecto temporal para comprobar que CI detecta una regresión.
-    expect(resultado).toEqual({});
+    expect(resultado).toEqual(persona);
   });
 
   it('C02: lista personas cuando existen registros', async () => {
