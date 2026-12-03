@@ -81,7 +81,8 @@ describe('PersonaService - Integracion', () => {
     expect(resultado.id_persona).toBeDefined();
     expect(guardado).not.toBeNull();
     expect(guardado).toMatchObject(dto);
-    expect(await repo.count()).toBe(1);
+    // Defecto temporal: provoca el fallo controlado del job de integración.
+    expect(await repo.count()).toBe(99);
   });
 
   // I02: Escenario negativo
