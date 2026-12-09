@@ -1,10 +1,6 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import type { Repository } from 'typeorm/repository/Repository.js';
 import { CreatePersonaDto } from './dto/create-persona.dto';
 import { UpdatePersonaDto } from './dto/update-persona.dto';
 import { Persona } from './entities/persona.entity';
@@ -16,54 +12,34 @@ export class PersonaService {
     private readonly personaRepository: Repository<Persona>,
   ) {}
 
-  async create(createPersonaDto: CreatePersonaDto) {
-    const existente = await this.personaRepository.findOne({
-      where: {
-        identificacion: createPersonaDto.identificacion,
-      },
-    });
-
-    if (existente) {
-      throw new ConflictException(
-        'Ya existe una persona con esa identificación',
-      );
-    }
-
+  async create(createPersonaDto: CreatePersonaDto): Promise<Persona> {
     const persona = this.personaRepository.create(createPersonaDto);
-    return this.personaRepository.save(persona);
+    return await this.personaRepository.save(persona);
   }
 
-  findAll() {
-    return this.personaRepository.find();
+  async findAll(): Promise<Persona[]> {
+    return await this.personaRepository.find();
   }
 
-  async findOne(id: string) {
-    const persona = await this.personaRepository.findOne({
-      where: { id_persona: id },
-    });
-
+  async findOne(id: string): Promise<Persona> {
+    const persona = await this.personaRepository.findOneBy({ id_persona: id });
     if (!persona) {
-      throw new NotFoundException('Persona no encontrada');
+      throw new NotFoundException(`Persona with ID ${id} not found`);
     }
-
     return persona;
   }
 
-  async update(id: string, updatePersonaDto: UpdatePersonaDto) {
+  async update(
+    id: string,
+    updatePersonaDto: UpdatePersonaDto,
+  ): Promise<Persona> {
     const persona = await this.findOne(id);
-
     Object.assign(persona, updatePersonaDto);
-
-    return this.personaRepository.save(persona);
+    return await this.personaRepository.save(persona);
   }
 
-  async remove(id: string) {
+  async remove(id: string): Promise<void> {
     const persona = await this.findOne(id);
-
     await this.personaRepository.remove(persona);
-
-    return {
-      mensaje: 'Persona eliminada correctamente',
-    };
   }
 }
