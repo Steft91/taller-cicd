@@ -5,3 +5,9 @@ dist/
 AGENTS.md
 postman/
 docs/Laboratorio02_Evidencias.md
+
+lab04-kit/
+
+*.lab04.bak
+
+backend/coverage/
